@@ -39,7 +39,7 @@ CREATE TABLE `affirmations` (
   PRIMARY KEY (`id`),
   KEY `idx_affirmations_category` (`category_id`),
   CONSTRAINT `fk_affirmations_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -48,7 +48,7 @@ CREATE TABLE `affirmations` (
 
 LOCK TABLES `affirmations` WRITE;
 /*!40000 ALTER TABLE `affirmations` DISABLE KEYS */;
-INSERT INTO `affirmations` VALUES (1,2,'I can take this one moment at a time.',1,'2026-12-16 14:58:48'),(2,2,'Rest is a valid part of making progress.',1,'2026-12-16 14:58:48'),(3,2,'I am allowed to begin again, gently.',1,'2026-12-16 14:58:48');
+INSERT INTO `affirmations` VALUES (1,2,'I can take this one moment at a time.',1,'2026-12-16 14:58:48'),(2,2,'Rest is a valid part of making progress.',1,'2026-12-16 14:58:48'),(3,2,'I am allowed to begin again, gently.',1,'2026-12-16 14:58:48'),(4,2,'I can give myself permission to pause.',1,'2026-12-17 00:00:00'),(5,2,'My worth is not measured by my productivity.',1,'2026-12-17 00:00:00'),(6,2,'Small steps are meaningful steps.',1,'2026-12-17 00:00:00'),(7,2,'I deserve patience, including from myself.',1,'2026-12-17 00:00:00'),(8,2,'I can ask for help when I need it.',1,'2026-12-17 00:00:00'),(9,2,'I am learning, even when progress feels slow.',1,'2026-12-17 00:00:00'),(10,2,'I can focus on what is within my control.',1,'2026-12-17 00:00:00'),(11,2,'I do not have to solve everything today.',1,'2026-12-17 00:00:00'),(12,2,'My feelings are valid, and they will change.',1,'2026-12-17 00:00:00'),(13,2,'I can begin again without judging yesterday.',1,'2026-12-17 00:00:00'),(14,2,'I am allowed to set boundaries that protect my energy.',1,'2026-12-17 00:00:00'),(15,2,'Taking a break can help me return with care.',1,'2026-12-17 00:00:00'),(16,2,'I bring strengths that are uniquely mine.',1,'2026-12-17 00:00:00'),(17,2,'I can meet uncertainty one step at a time.',1,'2026-12-17 00:00:00'),(18,2,'I am more than one difficult moment.',1,'2026-12-17 00:00:00'),(19,2,'I can notice what is going well, however small.',1,'2026-12-17 00:00:00'),(20,2,'I deserve kindness on ordinary days too.',1,'2026-12-17 00:00:00'),(21,2,'I can choose a pace that supports my wellbeing.',1,'2026-12-17 00:00:00'),(22,2,'Asking questions is part of learning.',1,'2026-12-17 00:00:00'),(23,2,'I can celebrate effort, not only outcomes.',1,'2026-12-17 00:00:00'),(24,2,'I am allowed to make room for joy.',1,'2026-12-17 00:00:00'),(25,2,'I can learn from a challenge without defining myself by it.',1,'2026-12-17 00:00:00'),(26,2,'I can take up space and share my perspective.',1,'2026-12-17 00:00:00'),(27,2,'I do not need to be perfect to be proud of myself.',1,'2026-12-17 00:00:00'),(28,2,'I can offer myself the same understanding I give a friend.',1,'2026-12-17 00:00:00');
 /*!40000 ALTER TABLE `affirmations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -70,7 +70,7 @@ CREATE TABLE `api_tokens` (
   KEY `idx_api_tokens_user` (`user_id`),
   KEY `idx_api_tokens_expiry` (`expires_at`),
   CONSTRAINT `fk_api_tokens_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -133,7 +133,7 @@ CREATE TABLE `categories` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_categories_slug` (`slug`),
   KEY `idx_categories_kind` (`kind`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -164,7 +164,7 @@ CREATE TABLE `journal_entries` (
   PRIMARY KEY (`id`),
   KEY `idx_journal_user_date` (`user_id`,`entry_date`),
   CONSTRAINT `fk_journal_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -195,7 +195,7 @@ CREATE TABLE `sound_tracks` (
   PRIMARY KEY (`id`),
   KEY `idx_sounds_category` (`category_id`),
   CONSTRAINT `fk_sounds_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -204,7 +204,7 @@ CREATE TABLE `sound_tracks` (
 
 LOCK TABLES `sound_tracks` WRITE;
 /*!40000 ALTER TABLE `sound_tracks` DISABLE KEYS */;
-INSERT INTO `sound_tracks` VALUES (1,3,'Soft ambient tone','An original, gentle synthesized tone. Keep the volume comfortable.','sounds/calm-tone',10,1,'2026-12-16 15:32:16');
+INSERT INTO `sound_tracks` VALUES (2,3,'Gentle rain','Gentle steady rain, soft even drops, with no voices or music.','sounds/gentle-rain',10,1,'2026-12-16 19:24:22'),(3,3,'Slow ocean waves','Slow calm ocean waves rolling onto a sandy beach.','sounds/slow-ocean-waves',10,1,'2026-12-16 19:24:22'),(4,3,'Brown noise','Smooth deep brown noise with a warm low rumble.','sounds/brown-noise',10,1,'2026-12-16 19:24:22'),(5,3,'Pink noise','Soft pink noise with a balanced, non-harsh sound.','sounds/pink-noise',10,1,'2026-12-16 19:24:22'),(6,3,'Fan hum','A steady electric fan hum in a quiet bedroom.','sounds/fan-hum',10,1,'2026-12-16 19:24:22'),(7,3,'Flowing stream','A small stream flowing gently over pebbles.','sounds/flowing-stream',10,1,'2026-12-16 19:24:22'),(8,3,'Night crickets','Quiet night ambience with soft, evenly spaced crickets.','sounds/night-crickets',10,1,'2026-12-16 19:24:22'),(9,3,'Crackling fireplace','A warm fireplace with soft, gentle crackling and no voices.','sounds/crackling-fireplace',10,1,'2026-12-16 19:24:22');
 /*!40000 ALTER TABLE `sound_tracks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -224,7 +224,7 @@ CREATE TABLE `users` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -245,4 +245,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-17  2:43:51
+-- Dump completed on 2026-12-17  3:25:33

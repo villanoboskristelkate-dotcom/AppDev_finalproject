@@ -63,15 +63,20 @@ final class ApiController
             Response::success($statement->fetchAll());
         }
         if ($resource === 'sounds' && $method === 'GET') {
-            if (($parts[1] ?? '') === 'calm-tone') {
-                $this->calmTone();
+            if (in_array(($parts[1] ?? ''), [
+                'calm-tone', 'gentle-rain', 'slow-ocean-waves', 'brown-noise', 'pink-noise',
+                'fan-hum', 'flowing-stream', 'night-crickets', 'crackling-fireplace',
+            ], true)) {
+                $this->calmTone($parts[1] === 'calm-tone' ? 'gentle-rain' : $parts[1]);
             }
             $statement = $db->query('SELECT s.id, s.title, s.description, s.audio_url, s.duration_seconds, c.name AS category FROM sound_tracks s LEFT JOIN categories c ON c.id = s.category_id WHERE s.is_active = 1 ORDER BY s.title');
             $sounds = $statement->fetchAll();
             $baseUrl = $this->publicBaseUrl();
             foreach ($sounds as &$sound) {
-                if (strpos((string) $sound['audio_url'], 'sounds/calm-tone') !== false) {
-                    $sound['audio_url'] = $baseUrl . '/api/v1/sounds/calm-tone';
+                $slug = trim((string) $sound['audio_url'], '/');
+                if (str_starts_with($slug, 'sounds/')) {
+                    $soundSlug = substr($slug, strlen('sounds/'));
+                    $sound['audio_url'] = $baseUrl . '/api/v1/sounds/' . $soundSlug;
                 }
             }
             unset($sound);
@@ -232,23 +237,89 @@ final class ApiController
         return ['mood' => $mood, 'entry_text' => $text, 'entry_date' => $date];
     }
 
-    private function calmTone(): never
+    private function calmTone(string $kind = 'gentle-rain'): never
     {
         $sampleRate = 22050;
         $seconds = 10;
         $sampleCount = $sampleRate * $seconds;
         $dataLength = $sampleCount * 2;
         $audio = '';
+        $noiseSeed = 0x6d2b79f5;
+        $brown = 0.0;
+        $pinkB0 = 0.0;
+        $pinkB1 = 0.0;
+        $pinkB2 = 0.0;
+        $pinkB3 = 0.0;
+        $pinkB4 = 0.0;
+        $pinkB5 = 0.0;
+        $pinkB6 = 0.0;
 
         for ($sampleIndex = 0; $sampleIndex < $sampleCount; $sampleIndex++) {
             $time = $sampleIndex / $sampleRate;
             $fadeIn = min(1.0, $time / 0.8);
             $fadeOut = min(1.0, ($seconds - $time) / 1.2);
             $envelope = min($fadeIn, $fadeOut);
-            $wave = 0.48 * sin(2 * M_PI * 174.61 * $time)
-                + 0.32 * sin(2 * M_PI * 220.00 * $time + 0.4)
-                + 0.20 * sin(2 * M_PI * 261.63 * $time + 0.9);
-            $value = (int) round($wave * 0.13 * 32767 * $envelope);
+
+            $noiseSeed ^= $noiseSeed << 13;
+            $noiseSeed ^= $noiseSeed >> 17;
+            $noiseSeed ^= $noiseSeed << 5;
+            $white = ((($noiseSeed & 0xffffffff) / 2147483648.0) - 1.0);
+
+            switch ($kind) {
+                case 'slow-ocean-waves':
+                    $wave = 0.45 + 0.55 * (0.5 + 0.5 * sin(2 * M_PI * 0.09 * $time));
+                    $wash = $white * (0.10 + 0.13 * $wave);
+                    $roll = sin(2 * M_PI * 0.09 * $time) * 0.13;
+                    $sample = ($wash + $roll) * $envelope;
+                    break;
+                case 'brown-noise':
+                    $brown = ($brown + 0.018 * $white) / 1.018;
+                    $sample = $brown * 3.2 * $envelope;
+                    break;
+                case 'pink-noise':
+                    $pinkB0 = 0.99886 * $pinkB0 + $white * 0.0555179;
+                    $pinkB1 = 0.99332 * $pinkB1 + $white * 0.0750759;
+                    $pinkB2 = 0.96900 * $pinkB2 + $white * 0.1538520;
+                    $pinkB3 = 0.86650 * $pinkB3 + $white * 0.3104856;
+                    $pinkB4 = 0.55000 * $pinkB4 + $white * 0.5329522;
+                    $pinkB5 = -0.7616 * $pinkB5 - $white * 0.0168980;
+                    $pink = $pinkB0 + $pinkB1 + $pinkB2 + $pinkB3 + $pinkB4 + $pinkB5 + $pinkB6 + $white * 0.5362;
+                    $pinkB6 = $white * 0.115926;
+                    $sample = $pink * 0.11 * $envelope;
+                    break;
+                case 'fan-hum':
+                    $sample = (0.20 * sin(2 * M_PI * 58 * $time)
+                        + 0.12 * sin(2 * M_PI * 116 * $time)
+                        + 0.08 * sin(2 * M_PI * 174 * $time)
+                        + $white * 0.025) * $envelope;
+                    break;
+                case 'flowing-stream':
+                    $highMask = abs(sin(2 * M_PI * 0.4 * $time));
+                    $sample = ($white * (0.12 + 0.05 * $highMask)
+                        + sin(2 * M_PI * 900 * $time) * $white * 0.018) * $envelope;
+                    break;
+                case 'night-crickets':
+                    $chirpPhase = fmod($time, 0.75);
+                    $chirp = ($chirpPhase < 0.38)
+                        ? 0.5 + 0.5 * sin(2 * M_PI * 18 * $chirpPhase)
+                        : 0.0;
+                    $cricket = sin(2 * M_PI * 3800 * $time) * $chirp * 0.08;
+                    $sample = ($cricket + $white * 0.008) * $envelope;
+                    break;
+                case 'crackling-fireplace':
+                    $randomChance = abs(fmod(sin($sampleIndex * 12.9898) * 43758.5453, 1.0));
+                    $crackle = $randomChance > 0.997 ? sin(2 * M_PI * 1800 * $time) * 0.30 * (1 - fmod($time, 0.08) / 0.08) : 0.0;
+                    $sample = ($white * 0.018 + $crackle) * $envelope;
+                    break;
+                default:
+                    $drop = sin(2 * M_PI * (90 + 25 * sin(2 * M_PI * 0.13 * $time)) * $time);
+                    $sample = ($white * (0.055 + 0.025 * sin(2 * M_PI * 0.23 * $time))
+                        + $drop * 0.025) * $envelope;
+                    break;
+            }
+
+            $sample = max(-0.9, min(0.9, $sample));
+            $value = (int) round($sample * 32767);
             $audio .= pack('v', $value & 0xffff);
         }
 

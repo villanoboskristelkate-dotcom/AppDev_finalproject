@@ -5,7 +5,7 @@ A lightweight student wellbeing app with breathing exercises, daily affirmations
 ## 1. Create the database
 
 1. Start **Apache** and **MySQL** from the XAMPP Control Panel.
-2. Open `http://localhost/phpmyadmin`, select **SQL**, and run [`database/mindmender.sql`](database/mindmender.sql). It creates the `mindmender` database, its tables, starter categories, a sample breathing practice, and an affirmation.
+2. Open `http://localhost/phpmyadmin`, select **SQL**, and run [`database/mindmender.sql`](database/mindmender.sql). It creates the `mindmender` database, its tables, starter categories, breathing practices, 28 affirmations, and eight calm sounds.
 3. [`database/mindmender.sql`](database/mindmender.sql) is the importable schema/seed script. [`database/mindmender_export.sql`](database/mindmender_export.sql) is the current exported backup from the local database; refresh it via phpMyAdmin **Export → SQL** or `mysqldump` after changing stored data.
 
 ## 2. Configure and run the web app
@@ -44,7 +44,7 @@ Errors use `success: false`, a `message`, and an appropriate HTTP status. Send J
 
 Journal values: `mood` is `great`, `good`, `okay`, `low`, or `stressed`; `entry_text` is required; `entry_date` is `YYYY-MM-DD` (defaults to today on create).
 
-The web and mobile apps include a seeded 10-second original soft ambient WAV. It is generated directly by `GET /api/v1/sounds/calm-tone`, so no external audio file or third-party license is required.
+The web and mobile apps include a library of original, deterministic calm sounds: gentle rain, slow ocean waves, brown noise, pink noise, fan hum, flowing stream, night crickets, and crackling fireplace. Each is synthesized by `GET /api/v1/sounds/{slug}` as a short seamless WAV loop; no external audio files or third-party music are required. These generated tones are original to this project, not copied recordings.
 
 ## 4. Flutter mobile app
 
@@ -57,7 +57,7 @@ Replace `YOUR_SERVER_IP` with the computer’s LAN IPv4 address (for example `19
 ## Validation and limitations
 
 - PHP files were syntax-checked with the XAMPP PHP executable; the database schema and seed were imported successfully into MySQL.
-- The live web page and public API health/breathing/affirmation/sound endpoints returned HTTP 200 in local XAMPP tests. The calm-tone endpoint returned a valid 10-second `audio/wav` response.
+- The live web page and public API health/breathing/affirmation/sound endpoints returned HTTP 200 in local XAMPP tests. All eight calm-sound endpoints return valid 10-second `audio/wav` responses.
 - Authenticated smoke tests passed for registration, login/current-account lookup, category create/update/delete, and journal create/list/read/update/delete. Temporary test users and tokens were removed.
 - Flutter static analysis and the sign-in widget test passed. An Android debug APK was built, and Chrome runtime/hot reload completed without runtime errors. A physical phone is still required for final device/network testing.
 - This is a lightweight wellbeing companion, not clinical advice or treatment. The journal is account-scoped by the API; use HTTPS and a trusted server before storing sensitive personal writing in production.

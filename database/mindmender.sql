@@ -129,7 +129,79 @@ SELECT id, 'I am allowed to begin again, gently.'
 FROM categories WHERE slug = 'self-compassion'
 AND NOT EXISTS (SELECT 1 FROM affirmations WHERE text = 'I am allowed to begin again, gently.');
 
+INSERT INTO affirmations (category_id, text)
+SELECT category.id, suggestions.affirmation_text
+FROM categories AS category
+JOIN (
+  SELECT 'I can give myself permission to pause.' AS affirmation_text
+  UNION ALL SELECT 'My worth is not measured by my productivity.'
+  UNION ALL SELECT 'Small steps are meaningful steps.'
+  UNION ALL SELECT 'I deserve patience, including from myself.'
+  UNION ALL SELECT 'I can ask for help when I need it.'
+  UNION ALL SELECT 'I am learning, even when progress feels slow.'
+  UNION ALL SELECT 'I can focus on what is within my control.'
+  UNION ALL SELECT 'I do not have to solve everything today.'
+  UNION ALL SELECT 'My feelings are valid, and they will change.'
+  UNION ALL SELECT 'I can begin again without judging yesterday.'
+  UNION ALL SELECT 'I am allowed to set boundaries that protect my energy.'
+  UNION ALL SELECT 'Taking a break can help me return with care.'
+  UNION ALL SELECT 'I bring strengths that are uniquely mine.'
+  UNION ALL SELECT 'I can meet uncertainty one step at a time.'
+  UNION ALL SELECT 'I am more than one difficult moment.'
+  UNION ALL SELECT 'I can notice what is going well, however small.'
+  UNION ALL SELECT 'I deserve kindness on ordinary days too.'
+  UNION ALL SELECT 'I can choose a pace that supports my wellbeing.'
+  UNION ALL SELECT 'Asking questions is part of learning.'
+  UNION ALL SELECT 'I can celebrate effort, not only outcomes.'
+  UNION ALL SELECT 'I am allowed to make room for joy.'
+  UNION ALL SELECT 'I can learn from a challenge without defining myself by it.'
+  UNION ALL SELECT 'I can take up space and share my perspective.'
+  UNION ALL SELECT 'I do not need to be perfect to be proud of myself.'
+  UNION ALL SELECT 'I can offer myself the same understanding I give a friend.'
+) AS suggestions
+WHERE category.slug = 'self-compassion'
+AND NOT EXISTS (
+  SELECT 1 FROM affirmations WHERE text = suggestions.affirmation_text
+);
+
+DELETE FROM sound_tracks WHERE title = 'Soft ambient tone';
+
 INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
-SELECT id, 'Soft ambient tone', 'An original, gentle synthesized tone. Keep the volume comfortable.', 'sounds/calm-tone', 10
+SELECT id, 'Gentle rain', 'Gentle steady rain, soft even drops, with no voices or music.', 'sounds/gentle-rain', 10
 FROM categories WHERE slug = 'nature-sounds'
-AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Soft ambient tone');
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Gentle rain');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Slow ocean waves', 'Slow calm ocean waves rolling onto a sandy beach.', 'sounds/slow-ocean-waves', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Slow ocean waves');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Brown noise', 'Smooth deep brown noise with a warm low rumble.', 'sounds/brown-noise', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Brown noise');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Pink noise', 'Soft pink noise with a balanced, non-harsh sound.', 'sounds/pink-noise', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Pink noise');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Fan hum', 'A steady electric fan hum in a quiet bedroom.', 'sounds/fan-hum', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Fan hum');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Flowing stream', 'A small stream flowing gently over pebbles.', 'sounds/flowing-stream', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Flowing stream');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Night crickets', 'Quiet night ambience with soft, evenly spaced crickets.', 'sounds/night-crickets', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Night crickets');
+
+INSERT INTO sound_tracks (category_id, title, description, audio_url, duration_seconds)
+SELECT id, 'Crackling fireplace', 'A warm fireplace with soft, gentle crackling and no voices.', 'sounds/crackling-fireplace', 10
+FROM categories WHERE slug = 'nature-sounds'
+AND NOT EXISTS (SELECT 1 FROM sound_tracks WHERE title = 'Crackling fireplace');
