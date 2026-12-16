@@ -1,0 +1,5 @@
+.env
+/vendor/
+/mobileapp/.dart_tool/
+/mobileapp/build/
+/mobileapp/.packages
