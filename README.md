@@ -52,7 +52,7 @@ The Flutter project lives in [`mobileapp`](mobileapp). From that folder run `flu
 
 `flutter run --dart-define=API_BASE_URL=http://YOUR_SERVER_IP/Appdev/AppDev_finalproject/api/v1`
 
-Replace `YOUR_SERVER_IP` with the computer’s LAN IPv4 address (for example `192.168.1.20`). Do not use `localhost` on a physical phone. The default `10.0.2.2` address is for the Android emulator only. Keep the phone and computer on the same network, allow Apache through the computer’s firewall, and leave Apache/MySQL running. For local HTTP development, Android cleartext traffic is enabled; use HTTPS in a deployed environment.
+Replace `YOUR_SERVER_IP` with the computer’s LAN IPv4 address. The current XAMPP machine is reachable at `10.0.25.226` on its Wi-Fi, so that is the mobile app’s default server address here; if DHCP changes it, update the URL in the app. The sign-in screen’s **Connect to your server** dialog can save and test `http://YOUR_SERVER_IP/Appdev/AppDev_finalproject/api/v1`, and **Use default** restores the configured default address. Do not use `localhost` on a physical phone; it refers to the phone itself. Keep both devices on the same Wi-Fi and leave Apache/MySQL running. Verify connectivity on the phone by opening `http://YOUR_SERVER_IP/Appdev/AppDev_finalproject/api/v1/health` in its browser; it should show a JSON status. For local HTTP development, Android cleartext traffic is enabled; use HTTPS in a deployed environment.
 
 ## Validation and limitations
 

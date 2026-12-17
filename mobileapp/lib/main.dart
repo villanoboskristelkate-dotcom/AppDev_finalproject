@@ -69,6 +69,8 @@ class _SessionGateState extends State<SessionGate> {
 
   Future<void> _restore() async {
     final api = ApiClient.instance;
+    await api.restoreSettings();
+    await api.discoverServer();
     await api.restoreToken();
     if (api.token != null) {
       try {
@@ -114,6 +116,67 @@ class _AuthPageState extends State<AuthPage> {
   final password = TextEditingController();
   bool registering = false, busy = false;
   String? error;
+
+  Future<void> configureServer() async {
+    final api = ApiClient.instance;
+    final controller = TextEditingController(text: api.baseUrl);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Connect to your server'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            labelText: 'Server API URL',
+            hintText: defaultApiBaseUrl,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, defaultApiBaseUrl),
+            child: const Text('Use default'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Save and test'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null || !mounted) return;
+
+    final previousUrl = api.baseUrl;
+    try {
+      await api.setBaseUrl(value);
+      await api.get('/health');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Connected to the MindMender server.')),
+      );
+    } on ApiException catch (exception) {
+      try {
+        await api.setBaseUrl(previousUrl);
+      } catch (_) {}
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(exception.message)));
+    } catch (_) {
+      try {
+        await api.setBaseUrl(previousUrl);
+      } catch (_) {}
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save the server address.')),
+      );
+    }
+  }
+
   @override
   void dispose() {
     name.dispose();
@@ -176,6 +239,12 @@ class _AuthPageState extends State<AuthPage> {
                         ? 'Create your account for a private space to check in.'
                         : 'Take a breath. Your little pause is waiting.',
                     style: const TextStyle(color: Colors.black54),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : configureServer,
+                    icon: const Icon(Icons.wifi_tethering),
+                    label: const Text('Connect to your server'),
                   ),
                   const SizedBox(height: 26),
                   if (registering) ...[
@@ -343,6 +412,9 @@ class _TodayPageState extends State<TodayPage> {
   @override
   void initState() {
     super.initState();
+    player.setPlayerMode(PlayerMode.mediaPlayer);
+    player.setVolume(0.8);
+    player.setReleaseMode(ReleaseMode.loop);
     load();
   }
 
@@ -409,14 +481,21 @@ class _TodayPageState extends State<TodayPage> {
   Future<void> play(String? url) async {
     if (url == null || url.isEmpty) {
       await player.stop();
-      setState(() => selectedSound = null);
+      if (mounted) setState(() => selectedSound = null);
       return;
     }
     try {
-      await player.play(UrlSource(url));
-      setState(() => selectedSound = url);
-    } catch (_) {
-      message('This sound could not be played. Check its URL.');
+      await player.stop();
+      await player.setPlayerMode(PlayerMode.mediaPlayer);
+      await player.setVolume(0.8);
+      await player.setReleaseMode(ReleaseMode.loop);
+      final bytes = await ApiClient.instance.getBytes(url);
+      await player.play(BytesSource(bytes, mimeType: 'audio/wav'));
+      if (mounted) setState(() => selectedSound = url);
+    } catch (error) {
+      if (mounted) {
+        message(error.toString().replaceFirst('ApiException: ', ''));
+      }
     }
   }
 
@@ -583,7 +662,7 @@ class _TodayPageState extends State<TodayPage> {
                     onPressed: () => play(null),
                     icon: const Icon(Icons.stop),
                   ),
-                  const Text('Listen at your own volume.'),
+                  const Expanded(child: Text('Listen at your own volume.')),
                 ],
               ),
             ],
@@ -1183,11 +1262,11 @@ class ProfilePage extends StatelessWidget {
         style: TextStyle(fontWeight: FontWeight.w600, color: ink),
       ),
       SelectableText(
-        apiBaseUrl,
+        ApiClient.instance.baseUrl,
         style: const TextStyle(fontSize: 12, color: Colors.black54),
       ),
       const Text(
-        'For a physical phone, configure API_BASE_URL with your computer LAN IP and project path when building.',
+        'On a phone, use Connect to your server on the sign-in screen and enter your computer LAN IP. Keep both devices on the same Wi-Fi.',
         style: TextStyle(fontSize: 12, color: Colors.black54),
       ),
     ],
